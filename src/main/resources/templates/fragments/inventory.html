@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ФРАГМЕНТ: Список ингредиентов -->
+<div th:fragment="ingredientList" class="space-y-2">
+    <div th:if="${#lists.isEmpty(ingredients)}" class="text-gray-500 text-sm p-2">
+        Ингредиенты не найдены.
+    </div>
+
+    <button th:each="ing : ${ingredients}"
+            class="w-full text-left p-3 border border-gray-200 rounded hover:bg-indigo-50 focus:bg-indigo-100 transition-colors"
+            th:attr="hx-get=@{/inventory/ingredients/{id}/batches(id=${ing.id})}"
+            hx-target="#batches-container"
+            hx-swap="innerHTML">
+        <div class="font-medium text-gray-900" th:text="${ing.name}">Название</div>
+        <div class="text-xs text-gray-500">
+            Синонимы: <span th:text="${#strings.listJoin(ing.aliases, ', ')}"></span>
+        </div>
+    </button>
+</div>
+
+<!-- ФРАГМЕНТ: Список партий и форма приемки (заменяет контейнер) -->
+<div th:fragment="batchList" id="batches-container">
+
+    <!-- Таблица существующих партий -->
+    <table class="min-w-full divide-y divide-gray-200 mb-6 border">
+        <thead class="bg-gray-50">
+        <tr>
+            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Партия / Лот</th>
+            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Остаток</th>
+            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Годен до</th>
+        </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+        <tr th:if="${#lists.isEmpty(batches)}">
+            <td colspan="3" class="px-4 py-4 text-center text-sm text-gray-500">Нет активных партий на складе</td>
+        </tr>
+        <tr th:each="batch : ${batches}">
+            <td class="px-4 py-2 text-sm text-gray-900" th:text="${batch.manufacturerLot}">LOT-123</td>
+            <td class="px-4 py-2 text-sm font-bold text-indigo-600" th:text="${batch.availableQuantity} + ' ' + ${batch.unit}">10.5 kg</td>
+            <td class="px-4 py-2 text-sm text-gray-500"
+                th:text="${batch.expirationDate != null ? #temporals.format(batch.expirationDate, 'dd.MM.yyyy') : 'Бессрочно'}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Форма приемки новой партии (Отправка без перезагрузки) -->
+    <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
+        <h3 class="text-md font-semibold text-gray-800 mb-3">Приемка новой партии</h3>
+        <form hx-post="/inventory/batches/receive" hx-target="#batches-container" hx-swap="outerHTML">
+            <!-- Скрытое поле с ID ингредиента -->
+            <input type="hidden" name="ingredientId" th:value="${ingredientId}" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-700">Лот производителя</label>
+                    <input type="text" name="manufacturerLot" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-700">Количество</label>
+                    <input type="number" step="0.0001" name="availableQuantity" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-700">Годен до</label>
+                    <input type="datetime-local" name="expirationDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+            </div>
+            <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                Добавить партию на склад
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
