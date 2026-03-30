@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="calibrationAlerts">
+    <div th:if="${#lists.isEmpty(alerts)}" class="text-green-600 font-medium bg-green-50 p-3 rounded-md">
+        Все приборы откалиброваны. Оповещений нет.
+    </div>
+
+    <table th:unless="${#lists.isEmpty(alerts)}" class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+        <tr>
+            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Прибор</th>
+            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Дата</th>
+        </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+        <tr th:each="equipment : ${alerts}">
+            <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${equipment.name}">Микрометр</td>
+            <td class="px-4 py-2 whitespace-nowrap text-sm text-red-600 font-bold"
+                th:text="${#temporals.format(equipment.nextCalibrationDate, 'dd MMM yyyy')}">15 Май 2026</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:fragment="topExperiments">
+    <div th:if="${#lists.isEmpty(experiments)}" class="text-gray-500 italic p-3">
+        Успешных экспериментов по данному рецепту не найдено.
+    </div>
+
+    <ul th:unless="${#lists.isEmpty(experiments)}" class="divide-y divide-gray-200">
+        <li th:each="exp, iterStat : ${experiments}" class="py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded" th:text="'#' + ${iterStat.count}">#1</span>
+                <a th:href="@{/experiments/{id}(id=${exp.id})}" class="text-sm font-medium text-indigo-600 hover:underline" th:text="${exp.humanReadableId}">EXP-2026-ABCD</a>
+            </div>
+            <div class="text-sm font-bold text-gray-900" th:text="${exp.staticResults['max_force_kn']} + ' kN'">45.2 kN</div>
+        </li>
+    </ul>
+</div>
+
+</body>
+</html>

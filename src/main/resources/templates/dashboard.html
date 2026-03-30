@@ -1,0 +1,43 @@
+<div th:fragment="content" xmlns:th="http://www.thymeleaf.org">
+
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">Панель управления лабораторией</h1>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-red-600">Внимание: Калибровка</h2>
+
+            <div hx-get="/fragments/dashboard/calibration-alerts"
+                 hx-trigger="load"
+                 hx-swap="innerHTML">
+                <div class="flex justify-center items-center py-4">
+                    <span class="text-gray-400">Загрузка данных об оборудовании...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-indigo-600">Аналитика: Топ Экспериментов</h2>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Выберите рецептуру:</label>
+                <select name="recipeId"
+                        class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                        hx-get="/fragments/dashboard/top-experiments"
+                        hx-trigger="change"
+                        hx-target="#top-experiments-container"
+                        hx-swap="innerHTML">
+                    <option value="" selected disabled>-- Выберите рецепт --</option>
+                    <option value="123e4567-e89b-12d3-a456-426614174000">Полимерный композит v1.0</option>
+                </select>
+            </div>
+
+            <div id="top-experiments-container">
+                <p class="text-sm text-gray-500">Выберите рецепт для отображения лидеров по метрике max_force_kn.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
