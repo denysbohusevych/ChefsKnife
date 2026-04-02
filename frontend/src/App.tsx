@@ -4,6 +4,7 @@ import { ExperimentsPage } from './pages/ExperimentsPage'
 import { ExperimentDetailPage } from './pages/ExperimentDetailPage'
 import { ExperimentCreatePage } from './pages/ExperimentCreatePage'
 import { RecipesPage } from './pages/RecipesPage'
+import { RecipeCreatePage } from './pages/RecipeCreatePage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import { IngredientsPage } from './pages/IngredientsPage'
 import { EquipmentPage } from './pages/EquipmentPage'
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="experiments/new" element={<ExperimentCreatePage />} />
         <Route path="experiments/:id" element={<ExperimentDetailPage />} />
         <Route path="recipes" element={<RecipesPage />} />
+        <Route path="recipes/new" element={<RecipeCreatePage />} />
         <Route path="recipes/:id" element={<RecipeDetailPage />} />
         <Route path="ingredients" element={<IngredientsPage />} />
         <Route path="equipment" element={<EquipmentPage />} />

@@ -12,6 +12,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
+import java.util.ArrayList;
+
 @Mapper(componentModel = "spring", builder = @org.mapstruct.Builder(disableBuilder = true))
 public interface RecipeMapper {
 
@@ -40,7 +42,9 @@ public interface RecipeMapper {
     // Связываем шаги с родителем (рецептом) после автоматического маппинга
     @AfterMapping
     default void linkSteps(@MappingTarget Recipe recipe) {
-        if (recipe.getSteps() != null) {
+        if (recipe.getSteps() == null) {
+            recipe.setSteps(new ArrayList<>());
+        } else {
             recipe.getSteps().forEach(step -> step.setRecipe(recipe));
         }
     }

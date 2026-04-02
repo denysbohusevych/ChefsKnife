@@ -3,7 +3,6 @@ package com.bohusevich.chefsknife.service;
 import com.bohusevich.chefsknife.domain.entity.Ingredient;
 import com.bohusevich.chefsknife.domain.entity.Project;
 import com.bohusevich.chefsknife.domain.entity.Recipe;
-import com.bohusevich.chefsknife.domain.entity.RecipeStep;
 import com.bohusevich.chefsknife.domain.enums.RecipeStatus;
 import com.bohusevich.chefsknife.dto.recipe.RecipeCreateDto;
 import com.bohusevich.chefsknife.dto.recipe.RecipeResponseDto;
@@ -20,6 +19,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bohusevich.chefsknife.dto.recipe.RecipeStepCreateDto;
+
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -62,8 +65,9 @@ public class RecipeService {
         }
 
         // Привязываем ингредиенты к шагам
-        for (int i = 0; i < dto.getSteps().size(); i++) {
-            UUID ingredientId = dto.getSteps().get(i).getIngredientId();
+        List<RecipeStepCreateDto> stepDtos = dto.getSteps() != null ? dto.getSteps() : Collections.emptyList();
+        for (int i = 0; i < stepDtos.size(); i++) {
+            UUID ingredientId = stepDtos.get(i).getIngredientId();
             if (ingredientId != null) {
                 Ingredient ingredient = ingredientRepository.findById(ingredientId)
                         .orElseThrow(() -> new EntityNotFoundException("Ingredient not found for step"));

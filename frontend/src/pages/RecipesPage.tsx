@@ -15,7 +15,12 @@ export function RecipesPage() {
 
   return (
     <div>
-      <h1>Recipes</h1>
+      <div className="row space-between">
+        <h1>Recipes</h1>
+        <Link className="button" to="/recipes/new">
+          New recipe
+        </Link>
+      </div>
       <table className="table">
         <thead>
           <tr>
