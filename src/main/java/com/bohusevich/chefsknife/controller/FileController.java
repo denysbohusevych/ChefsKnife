@@ -5,10 +5,15 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 @Tag(name = "Files", description = "API for uploading attachments and data files to S3/MinIO")
@@ -35,5 +40,21 @@ public class FileController {
         // Возвращаем JSON с ссылкой на файл.
         // Эту ссылку фронтенд потом отправит в массиве attachments при вызове finishExperiment.
         return ResponseEntity.ok(Map.of("url", s3Uri));
+    }
+
+    @Operation(summary = "Download file", description = "Streams object bytes through the API (s3Uri from upload). Allowed prefixes: experiments/, misc/")
+    @GetMapping("/download")
+    public ResponseEntity<StreamingResponseBody> download(
+            @Parameter(description = "Full s3:// URI returned by upload") @RequestParam String s3Uri) {
+        String decoded = URLDecoder.decode(s3Uri, StandardCharsets.UTF_8);
+        StreamingResponseBody body = outputStream -> {
+            try (var stream = storageService.openDownloadStream(decoded)) {
+                stream.transferTo(outputStream);
+            }
+        };
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(body);
     }
 }

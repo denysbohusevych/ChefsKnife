@@ -3,11 +3,14 @@ package com.bohusevich.chefsknife.controller;
 import com.bohusevich.chefsknife.domain.enums.RecipeStatus;
 import com.bohusevich.chefsknife.dto.recipe.RecipeCreateDto;
 import com.bohusevich.chefsknife.dto.recipe.RecipeResponseDto;
+import com.bohusevich.chefsknife.dto.recipe.RecipeSummaryDto;
 import com.bohusevich.chefsknife.service.RecipeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +24,14 @@ import java.util.UUID;
 public class RecipeController {
 
     private final RecipeService recipeService;
+
+    @Operation(summary = "List recipes", description = "Paginated summaries (id, name, status); optional status filter (e.g. ACTIVE for pickers)")
+    @GetMapping
+    public ResponseEntity<Page<RecipeSummaryDto>> listRecipes(
+            @Parameter(description = "When set, only recipes in this status are returned") @RequestParam(required = false) RecipeStatus status,
+            @Parameter(hidden = true) Pageable pageable) {
+        return ResponseEntity.ok(recipeService.listRecipes(status, pageable));
+    }
 
     @Operation(summary = "Get recipe by ID", description = "Retrieves a recipe alongside all of its ordered steps")
     @GetMapping("/{id}")

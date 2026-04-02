@@ -7,6 +7,7 @@ import com.bohusevich.chefsknife.domain.entity.RecipeStep;
 import com.bohusevich.chefsknife.domain.enums.RecipeStatus;
 import com.bohusevich.chefsknife.dto.recipe.RecipeCreateDto;
 import com.bohusevich.chefsknife.dto.recipe.RecipeResponseDto;
+import com.bohusevich.chefsknife.dto.recipe.RecipeSummaryDto;
 import com.bohusevich.chefsknife.mapper.RecipeMapper;
 import com.bohusevich.chefsknife.repository.IngredientRepository;
 import com.bohusevich.chefsknife.repository.ProjectRepository;
@@ -14,6 +15,8 @@ import com.bohusevich.chefsknife.repository.RecipeRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +31,14 @@ public class RecipeService {
     private final ProjectRepository projectRepository;
     private final IngredientRepository ingredientRepository;
     private final RecipeMapper recipeMapper;
+
+    @Transactional(readOnly = true)
+    public Page<RecipeSummaryDto> listRecipes(RecipeStatus status, Pageable pageable) {
+        Page<Recipe> page = status == null
+                ? recipeRepository.findAllByOrderByNameAsc(pageable)
+                : recipeRepository.findByStatusOrderByNameAsc(status, pageable);
+        return page.map(recipeMapper::toSummaryDto);
+    }
 
     @Transactional(readOnly = true)
     public RecipeResponseDto getRecipeById(UUID id) {

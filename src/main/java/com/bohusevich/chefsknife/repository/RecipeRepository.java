@@ -2,6 +2,8 @@ package com.bohusevich.chefsknife.repository;
 
 import com.bohusevich.chefsknife.domain.entity.Recipe;
 import com.bohusevich.chefsknife.domain.enums.RecipeStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +16,10 @@ import java.util.UUID;
 
 @Repository
 public interface RecipeRepository extends JpaRepository<Recipe, UUID> {
+
+    Page<Recipe> findAllByOrderByNameAsc(Pageable pageable);
+
+    Page<Recipe> findByStatusOrderByNameAsc(RecipeStatus status, Pageable pageable);
 
     // EntityGraph позволяет избежать проблемы N+1, сразу подтягивая все шаги (steps) рецепта
     @EntityGraph(attributePaths = {"steps", "project"})

@@ -4,6 +4,7 @@ import com.bohusevich.chefsknife.domain.entity.Recipe;
 import com.bohusevich.chefsknife.domain.entity.RecipeStep;
 import com.bohusevich.chefsknife.dto.recipe.RecipeCreateDto;
 import com.bohusevich.chefsknife.dto.recipe.RecipeResponseDto;
+import com.bohusevich.chefsknife.dto.recipe.RecipeSummaryDto;
 import com.bohusevich.chefsknife.dto.recipe.RecipeStepCreateDto;
 import com.bohusevich.chefsknife.dto.recipe.RecipeStepResponseDto;
 import org.mapstruct.AfterMapping;
@@ -18,6 +19,8 @@ public interface RecipeMapper {
     @Mapping(source = "project.name", target = "projectName")
     @Mapping(source = "project.id", target = "projectId")
     RecipeResponseDto toDto(Recipe recipe);
+
+    RecipeSummaryDto toSummaryDto(Recipe recipe);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "status", ignore = true)

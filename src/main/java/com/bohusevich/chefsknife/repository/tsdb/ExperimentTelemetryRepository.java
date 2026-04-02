@@ -27,4 +27,7 @@ public interface ExperimentTelemetryRepository extends JpaRepository<ExperimentT
             @Param("metricName") String metricName,
             @Param("startTime") Instant startTime,
             @Param("endTime") Instant endTime);
+
+    @Query("SELECT DISTINCT t.id.metricName FROM ExperimentTelemetry t WHERE t.id.experimentId = :experimentId")
+    List<String> findDistinctMetricNames(@Param("experimentId") UUID experimentId);
 }

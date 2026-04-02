@@ -3,6 +3,7 @@ package com.bohusevich.chefsknife.mapper;
 import com.bohusevich.chefsknife.domain.entity.Experiment;
 import com.bohusevich.chefsknife.dto.experiment.ExperimentCreateDto;
 import com.bohusevich.chefsknife.dto.experiment.ExperimentResponseDto;
+import com.bohusevich.chefsknife.dto.experiment.ExperimentSummaryDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -24,6 +25,9 @@ public interface ExperimentMapper {
     ExperimentResponseDto toDto(Experiment experiment);
 
     List<ExperimentResponseDto> toDtoList(List<Experiment> experiments);
+
+    @Mapping(source = "recipe.name", target = "recipeName")
+    ExperimentSummaryDto toSummaryDto(Experiment experiment);
 
     // Маппинг DTO в сущность при создании.
     // ID связанных сущностей (recipeId и т.д.) мы будем сетить руками в Сервисе,

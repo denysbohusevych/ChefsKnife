@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -49,6 +50,13 @@ public class TelemetryService {
     /**
      * Получение данных для построения графиков на фронтенде.
      */
+    @Transactional(readOnly = true)
+    public List<String> listMetricNames(UUID experimentId) {
+        List<String> names = telemetryRepository.findDistinctMetricNames(experimentId);
+        Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
+        return names;
+    }
+
     @Transactional(readOnly = true)
     public List<TelemetryPointDto> getMetricTimeline(UUID experimentId, String metricName) {
         return telemetryRepository.getMetricTimeline(experimentId, metricName).stream()

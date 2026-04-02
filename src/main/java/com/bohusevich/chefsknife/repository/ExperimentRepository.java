@@ -1,6 +1,8 @@
 package com.bohusevich.chefsknife.repository;
 import com.bohusevich.chefsknife.domain.entity.Experiment;
 import com.bohusevich.chefsknife.domain.enums.ExperimentStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +16,11 @@ import java.util.UUID;
 @Repository
 public interface ExperimentRepository extends JpaRepository<Experiment, UUID> {
 
+    @EntityGraph(attributePaths = {"recipe"})
+    Page<Experiment> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    @EntityGraph(attributePaths = {"recipe"})
+    Page<Experiment> findByStatusOrderByCreatedAtDesc(ExperimentStatus status, Pageable pageable);
 
     Experiment findByIdNotNull(UUID id);
 

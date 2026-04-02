@@ -21,6 +21,13 @@ public class TelemetryController {
 
     private final TelemetryService telemetryService;
 
+    @Operation(summary = "List metric names", description = "Distinct telemetry metric names recorded for this experiment")
+    @GetMapping("/metric-names")
+    public ResponseEntity<List<String>> listMetricNames(
+            @Parameter(description = "UUID of the experiment") @PathVariable UUID experimentId) {
+        return ResponseEntity.ok(telemetryService.listMetricNames(experimentId));
+    }
+
     /**
      * Эндпоинт для приборов (или IoT шлюзов), чтобы пушить данные массивами.
      */
